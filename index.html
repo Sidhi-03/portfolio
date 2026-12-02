@@ -116,7 +116,7 @@
   .reveal.in{opacity:1;transform:translateY(0);}
 
   /* Cat scrub hero — styled to preserve the portfolio's charcoal / amber film identity */
-  .hero-cat{min-height:100vh;overflow:hidden;padding-top:110px;padding-bottom:62px;background:radial-gradient(ellipse at 78% 54%,rgba(232,163,61,.075),transparent 42%),var(--bg);}
+  .hero-cat{min-height:100vh;overflow:hidden;padding-top:110px;padding-bottom:62px;background:radial-gradient(ellipse at 78% 54%,rgba(232,163,61,.075),transparent 42%),var(--bg);touch-action:pan-y;}
   .hero-cat-inner{position:relative;min-height:calc(100vh - 172px);display:flex;align-items:center;}
   .hero-cat-copy{position:relative;z-index:3;width:58%;max-width:690px;padding:36px 0 58px;}
   .hero-cat-copy h1{font-size:clamp(58px,8vw,104px);line-height:.94;}
@@ -170,7 +170,7 @@
 </style>
 </head>
 <body>
-<header class="nav"><div class="nav-inner"><div class="nav-mark">SYZYGY<span>·</span>FILMS</div>
+<header class="nav"><div class="nav-inner"><div class="nav-mark">V<span>.</span>SIDHI</div>
 <nav class="nav-links"><a href="#work">Work</a><a href="#toolkit">Toolkit</a><a href="#credits">Experience</a><a href="#contact">Contact</a></nav></div></header>
 
 <section class="hero hero-cat" id="home"><div class="hero-inner hero-cat-inner">
@@ -330,11 +330,9 @@
 <div class="footer-cta reveal"><span class="eyebrow">Contact</span><h2 style="margin-top:14px;">Have a script that needs<br><em>a director?</em></h2></div>
 <div class="footer-links reveal">
 <div><span class="lbl">Email</span><a href="mailto:vyassidhi70@gmail.com">vyassidhi70@gmail.com</a></div>
-<div><span class="lbl">Phone</span><a href="tel:+919154285888">+91 91542 85888</a></div>
-<div><span class="lbl">Studio</span><a href="https://www.youtube.com/@syzygyfilms" target="_blank" rel="noopener">Syzygy Films YouTube</a></div>
 <div><span class="lbl">Based in</span><span>Hyderabad, India</span></div>
 </div>
-<div class="end-credit"><span>Directed by Vyas Sidhi. Every frame generated with AI.</span><span>© 2026 Syzygy Films</span></div>
+<div class="end-credit"><span>Directed by Vyas Sidhi. Every frame generated with AI.</span><span>© 2026 V. Sidhi</span></div>
 </div></footer>
 
 
@@ -369,8 +367,18 @@
   playBtn.addEventListener('click',()=>playing?stop():start());
   slider.addEventListener('input',()=>{stop();draw(Number(slider.value));});
   const hero=document.querySelector('.hero-cat');
-  hero.addEventListener('pointermove',e=>{ if(e.pointerType==='touch') return; const r=hero.getBoundingClientRect(); const p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)); stop(); draw(p*(count-1)); });
-  hero.addEventListener('pointerleave',()=>{ if(!playing) start(); });
+  let resume = 0;
+  const scrub = e => {
+    const r = hero.getBoundingClientRect();
+    const p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    clearTimeout(resume); stop(); draw(p * (count - 1));
+  };
+  hero.addEventListener('pointermove', scrub);
+  hero.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') scrub(e); });
+  hero.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !playing) start(); });
+  ['pointerup', 'pointercancel'].forEach(ev =>
+    hero.addEventListener(ev, e => { if (e.pointerType === 'touch') { clearTimeout(resume); resume = setTimeout(start, 2500); } })
+  );
   start();
 })();
 </script>
